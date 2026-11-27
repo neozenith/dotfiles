@@ -11,9 +11,11 @@ displays:
   samsung-left:
     name: "LU28R55 (1)"
     index: 2
+    uuid: 52573EA7-FD45-4D71-BA75-4CA1D0C99D57
   samsung-right:
     name: "LU28R55 (2)"
     index: 3
+    uuid: 76A5C4C3-11FF-4753-9630-67F897373AB6
   laptop:
     built-in: true
 
