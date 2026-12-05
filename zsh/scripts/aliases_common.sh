@@ -43,8 +43,8 @@ alias ainz="git clone https://github.com/neozenith/agentic-dotfiles/ .claude"
 alias aic="git clone https://github.com/jpeakai/skills/ .claude && make -C .claude codex-setup"
 alias aicm="make -C .claude codex-setup"
 
-alias aipi="claude plugin marketplace add jpeakai/skills; claude plugin install jpai-essentials@jpeakai; codex plugin marketplace add jpeakai/skills; codex plugin add jpai-essentials@jpeakai"
-alias aipu="claude plugin marketplace update jpeakai; claude plugin update jpai-essentials@jpeakai; codex plugin marketplace upgrade jpeakai; codex plugin add jpai-essentials@jpeakai"
+alias aipi="claude plugin marketplace add jpeakai/skills; claude plugin install jpai-essentials@jpeakai; claude plugin install jpai-principles@jpeakai; codex plugin marketplace add jpeakai/skills; codex plugin add jpai-essentials@jpeakai; codex plugin add jpai-principles@jpeakai"
+alias aipu="claude plugin marketplace update jpeakai; claude plugin update jpai-essentials@jpeakai; claude plugin update jpai-principles@jpeakai; codex plugin marketplace upgrade jpeakai; codex plugin add jpai-essentials@jpeakai; codex plugin add jpai-principles@jpeakai"
 
 alias aisnz="npx skills@latest add neozenith/agentic-dotfiles/"
 alias aisc="npx skills@latest add jpeakai/skills/"
