@@ -11,7 +11,7 @@ its own log and prints a summary::
     ~/.claude/quota-burn.jsonl
     ~/.codex/quota-burn.jsonl
 
-Run: ~/dotfiles/scripts/quota_burn.py [--dry-run]
+Run: ~/dotfiles/scripts/quota_burn/quota_burn.py [--dry-run]
 
 Neither read sends a model prompt. If one CLI cannot be read, the other is still
 logged, the reason goes to stderr and the exit code is 1.

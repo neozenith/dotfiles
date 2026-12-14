@@ -5,7 +5,7 @@
 # ///
 """Unit tests for quota_burn.py.
 
-Run: uv run ~/dotfiles/scripts/test_quota_burn.py
+Run: uv run ~/dotfiles/scripts/quota_burn/test_quota_burn.py
 
 The /usage lines and the Codex response shape are copied from real CLI output.
 """
