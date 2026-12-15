@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Logs Claude Code and Codex quota every 15 minutes, and once at login.
+  A LaunchAgent in the desktop session (gui/<uid>) can read the login
+  Keychain, where Claude Code keeps its login; cron cannot.
+  launchd does not expand ~ or $HOME, so sh does it. See README.md.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>ai.jpeak.quota-burn</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>-c</string>
+    <string>exec "$HOME/dotfiles/scripts/quota_burn/quota_burn_job.sh" 2&gt;&gt;"$HOME/.claude/quota-burn.err.log"</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>900</integer>
+  <key>RunAtLoad</key>
+  <true/>
+</dict>
+</plist>

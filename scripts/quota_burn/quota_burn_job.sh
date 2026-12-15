@@ -1,7 +1,6 @@
 #!/bin/sh
-# Run quota_burn.py from cron, which starts with almost nothing on PATH.
-#
-#   */15 * * * * $HOME/dotfiles/scripts/quota_burn/quota_burn_cron.sh
+# Run quota_burn.py from the launchd job in ai.jpeak.quota-burn.plist, which
+# starts with almost nothing on PATH. See README.md for setup.
 #
 # Errors go to ~/.claude/quota-burn.err.log. Run quota_burn.py itself by hand.
 
