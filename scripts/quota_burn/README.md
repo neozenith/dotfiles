@@ -7,7 +7,7 @@ Logs how much of the Claude Code and Codex subscription quota is used, to show o
 | `quota_burn.py` | Reads both quotas and logs them |
 | `quota_burn_job.sh` | Runs `quota_burn.py` from the scheduled job |
 | `ai.jpeak.quota-burn.plist` | The `launchd` job that runs it every 15 minutes |
-| `quota_report.py` | Writes a Markdown report of the logs, with Plotly charts |
+| `quota_report.py` | Charts the logs as Plotly line charts in one HTML page |
 | `test_quota_burn.py` | Unit tests for `quota_burn.py` |
 
 ## Run it by hand
@@ -70,10 +70,17 @@ A LaunchAgent in `gui/<uid>` runs inside the desktop session and reads the Keych
 Each record is one line, with times in UTC:
 
 ```json
-{"ts": "2026-01-14T12:09:31Z", "harness": "claude", "five_hour_pct": 40.0, "five_hour_resets_at": "2026-01-14T15:00:00Z", "seven_day_pct": 55.0, "seven_day_resets_at": "2026-01-18T07:00:00Z"}
+{"ts": "2026-01-14T12:09:31Z", "harness": "claude", "five_hour_pct": 40.0, "five_hour_resets_at": "2026-01-14T15:00:00Z", "seven_day_pct": 55.0, "seven_day_resets_at": "2026-01-18T07:00:00Z", "five_hour_reset_est": "2026-01-14T15:00:00Z", "seven_day_reset_est": "2026-01-18T07:00:00Z"}
 ```
 
-A reset time is `null` when the CLI does not state one.
+A `resets_at` time is what the CLI stated, and is `null` when it states none.
+A `reset_est` time is when the running window is expected to reset:
+
+- **The stated time is kept**, except at 0% when it is only "now plus the window length" (Codex does this while no window runs).
+- **Otherwise the last estimate stands**, while it is still in the future.
+- **Otherwise it is `null`.** No window is running, and the next one starts at the next use.
+
+`quota_report.py` works out the same estimate for rows logged before this field existed.
 If one CLI cannot be read, nothing is logged for it, the other is still logged and the exit code is 1.
 
 ## Reading the data
@@ -84,16 +91,16 @@ If one CLI cannot be read, nothing is logged for it, the other is still logged a
 
 ## Plot the data
 
-`quota_report.py` writes the report, and the `richdocs` skill from `jpai-essentials` turns it into one HTML file.
-Set `RICHDOCS` to the folder of that installed skill.
+`quota_report.py` charts both logs as Plotly line charts, one for the 5h quota and one for the 7d quota.
+Dotted vertical lines mark each reset that was due, and a dashed, labelled line marks the next one.
+The page loads Plotly from a CDN.
 
 ```sh
-~/dotfiles/scripts/quota_burn/quota_report.py ~/dotfiles/tmp/richdocs/src/quota-burn.md
-uv run --no-project "$RICHDOCS/scripts/md2html.py" ~/dotfiles/tmp/richdocs/src/quota-burn.md --inline --out ~/dotfiles/tmp/richdocs
-open ~/dotfiles/tmp/richdocs/quota-burn.html
+~/dotfiles/scripts/quota_burn/quota_report.py            # writes ~/dotfiles/tmp/quota-burn.html
+~/dotfiles/scripts/quota_burn/quota_report.py --serve    # opens a free localhost port, rebuilt on every refresh
 ```
 
-The page is a snapshot, so run these again to include newer samples.
+A written file is a snapshot. The served page always shows the latest samples.
 
 ## Where the numbers come from
 

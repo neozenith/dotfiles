@@ -103,7 +103,24 @@ def test_append_adds_one_json_line_per_record(tmp_path: Path) -> None:
         "five_hour_resets_at": "2026-12-14T15:00:00Z",
         "seven_day_pct": 41,
         "seven_day_resets_at": "2026-12-15T07:00:00Z",
+        "five_hour_reset_est": "2026-12-14T15:00:00Z",
+        "seven_day_reset_est": "2026-12-15T07:00:00Z",
     }
+
+
+@pytest.mark.parametrize(
+    ("window", "previous", "expected"),
+    [
+        (qb.Window(32, "2026-12-14T15:00:00Z"), None, "2026-12-14T15:00:00Z"),  # stated in use
+        (qb.Window(0, "2026-12-14T17:00:30Z"), None, None),  # Codex "now plus 5h" placeholder
+        (qb.Window(0, None), None, None),  # Claude states nothing while idle
+        (qb.Window(0, None), "2026-12-14T14:00:00Z", "2026-12-14T14:00:00Z"),  # last estimate still ahead
+        (qb.Window(0, None), "2026-12-14T11:00:00Z", None),  # last estimate has passed
+        (qb.Window(1, "2026-12-14T17:00:30Z"), None, "2026-12-14T17:00:30Z"),  # just started, not a placeholder
+    ],
+)
+def test_estimate_reset(window: qb.Window, previous: str | None, expected: str | None) -> None:
+    assert qb.estimate_reset("five_hour", window, previous, NOW) == expected
 
 
 if __name__ == "__main__":

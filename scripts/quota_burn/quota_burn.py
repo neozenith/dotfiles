@@ -155,13 +155,43 @@ def read_codex(now: datetime) -> Quota:
     raise QuotaError("codex app-server closed without answering the quota read")
 
 
-def record(harness: str, quota: Quota, now: datetime) -> dict[str, Any]:
-    return {
-        "ts": utc(now),
-        "harness": harness,
-        **{f"five_hour_{key}": value for key, value in asdict(quota.five_hour).items()},
-        **{f"seven_day_{key}": value for key, value in asdict(quota.seven_day).items()},
-    }
+WINDOW_LENGTHS = {"five_hour": timedelta(hours=5), "seven_day": timedelta(days=7)}
+PLACEHOLDER_SLACK = timedelta(minutes=2)
+
+
+def estimate_reset(name: str, window: Window, previous: str | None, now: datetime) -> str | None:
+    """When the running window is expected to reset, or None when no window is running.
+
+    A stated time is kept, except at 0% when it is only "now plus the window length"
+    (Codex states that while no window runs). Without a usable stated time, the last
+    estimate stands while it is still ahead. A window that is not running starts at the
+    next use, so its reset cannot be known yet.
+    """
+    if window.resets_at:
+        stated = datetime.fromisoformat(window.resets_at)
+        placeholder = abs(stated - (now + WINDOW_LENGTHS[name])) <= PLACEHOLDER_SLACK
+        if window.pct or not placeholder:
+            return window.resets_at
+    if previous and datetime.fromisoformat(previous) > now:
+        return previous
+    return None
+
+
+def record(harness: str, quota: Quota, now: datetime, previous: dict[str, Any] | None = None) -> dict[str, Any]:
+    entry: dict[str, Any] = {"ts": utc(now), "harness": harness}
+    for name in WINDOW_LENGTHS:
+        window: Window = getattr(quota, name)
+        entry |= {f"{name}_{key}": value for key, value in asdict(window).items()}
+        last = (previous or {}).get(f"{name}_reset_est")
+        entry[f"{name}_reset_est"] = estimate_reset(name, window, last, now)
+    return entry
+
+
+def last_record(log: Path) -> dict[str, Any] | None:
+    if not log.exists():
+        return None
+    lines = log.read_text(encoding="utf-8").splitlines()
+    return json.loads(lines[-1]) if lines else None
 
 
 def append(log: Path, entry: dict[str, Any]) -> None:
@@ -186,7 +216,7 @@ def main() -> int:
         try:
             quota = read(now)
             if not args.dry_run:
-                append(log, record(harness, quota, now))
+                append(log, record(harness, quota, now, last_record(log)))
         except (QuotaError, OSError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
             print(f"{harness}: not logged: {type(error).__name__}: {error}", file=sys.stderr)
             failed = True
